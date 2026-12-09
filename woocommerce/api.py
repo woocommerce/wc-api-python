@@ -96,7 +96,7 @@ class API(object):
             auth=auth,
             params=params,
             data=data,
-            timeout=self.timeout,
+            timeout=kwargs.pop("timeout", self.timeout),
             headers=headers,
             **kwargs
         )
