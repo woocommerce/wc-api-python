@@ -1,5 +1,6 @@
 """ API Tests """
 import unittest
+from unittest.mock import patch
 import woocommerce
 from woocommerce import oauth
 from httmock import all_requests, HTTMock
@@ -65,6 +66,14 @@ class WooCommerceTestCase(unittest.TestCase):
             # call requests
             status = api.get("products").status_code
         self.assertEqual(status, 200)
+
+    @patch("woocommerce.api.request")
+    def test_timeout_override_applies_to_one_request(self, request):
+        self.api.get("products", timeout=(2, 30))
+        self.assertEqual(request.call_args[1]["timeout"], (2, 30))
+
+        self.api.get("products")
+        self.assertEqual(request.call_args[1]["timeout"], self.api.timeout)
 
     def test_get(self):
         """ Test GET requests """
